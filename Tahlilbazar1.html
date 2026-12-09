@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تحلیل بازار ارز و طلای ایران</title>
+<meta name="claude:search" content="ابزار تحلیل بازار ارز و طلای ایران به زبان فارسی. کاربر قیمت‌ها را وارد می‌کند و برنامه شاخص‌های تکنیکال، ارزش ذاتی طلا، حباب سکه، همبستگی بازارها و پیش‌بینی احتمالی با ارزیابی تاریخی را نشان می‌دهد. شبیه داشبورد تحلیل بازار.">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f5;--sf:#fff;--tx:#12263a;--mu:#5b6b7a;--ln:#d5dde4;--ac:#a8741a;--up:#1f7a5a;--dn:#b3392f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a25;--sf:#172635;--tx:#e6edf3;--mu:#97a8b8;--ln:#2a3d50;--ac:#d9a441;--up:#4cc39a;--dn:#ef7b6f}}
+:root[data-theme="dark"]{--bg:#0f1a25;--sf:#172635;--tx:#e6edf3;--mu:#97a8b8;--ln:#2a3d50;--ac:#d9a441;--up:#4cc39a;--dn:#ef7b6f}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 15px/1.8 Vazirmatn,Tahoma,sans-serif}
+header{padding:18px 16px 6px;max-width:980px;margin:auto}h1{font-size:22px;font-weight:800;margin:0}
+.sub{color:var(--mu);font-size:13px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:8px 16px;max-width:980px;margin:auto}
+nav button{flex:none;border:1px solid var(--ln);background:var(--sf);color:var(--tx);border-radius:999px;padding:4px 14px;font:inherit;font-size:13px;cursor:pointer}
+nav button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+main{max-width:980px;margin:auto;padding:8px 16px 40px}
+section{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:14px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 8px}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:right;white-space:nowrap}th{color:var(--mu);font-weight:600}
+.up{color:var(--up)}.dn{color:var(--dn)}.mu{color:var(--mu)}.warn{border-right:4px solid var(--ac);padding:6px 10px;background:var(--bg);font-size:13px;margin:8px 0}
+select,input,textarea,button.b{font:inherit;font-size:14px;border:1px solid var(--ln);border-radius:6px;background:var(--bg);color:var(--tx);padding:5px 8px}
+textarea{width:100%;min-height:70px;direction:ltr}button.b{background:var(--ac);color:#fff;border-color:var(--ac);cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+svg{width:100%;height:auto;display:block}.rg button{border:1px solid var(--ln);background:var(--bg);color:var(--tx);border-radius:6px;padding:1px 9px;font:inherit;font-size:12px;cursor:pointer}.rg button.on{background:var(--ac);color:#fff}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+</style>
+</head>
+<body>
+<header><h1>تحلیل بازار ارز و طلای ایران</h1><div class="sub">ابزار تحلیل و پیش‌بینی احتمالی؛ بدون خرید و فروش و بدون سیگنال معاملاتی. قیمت‌ها به تومان (اونس به دلار).</div></header>
+<nav id="nav"></nav><main id="m"></main>
+<script>
+const $=s=>document.querySelector(s);
+let S={d:{},src:{},f:[],n:[]};
+try{Object.assign(S,JSON.parse(localStorage.getItem('mkt')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('mkt',JSON.stringify(S))}catch(e){}};
+const A=[['usd','دلار آزاد','fx'],['herat','دلار هرات','fx'],['sul','دلار سلیمانیه','fx'],['tav','دلار توافقی','fx'],['eur','یورو','fx'],['aed','درهم امارات','fx'],['usdt','تتر','fx'],['g18','طلای ۱۸ عیار','au'],['g24','طلای ۲۴ عیار','au'],['mes','مثقال طلا','au'],['ons','اونس جهانی (دلار)','au'],['imam','سکه امامی','au'],['nim','نیم‌سکه','au'],['rob','ربع‌سکه','au'],['grm','سکه گرمی','au']];
+const nm=id=>A.find(a=>a[0]==id)[1];
+const f=(n,d=2)=>n==null||isNaN(n)?'—':Number(n).toLocaleString('fa-IR',{maximumFractionDigits:d});
+const pc=n=>n==null?'—':`<span class="${n>=0?'up':'dn'}">${n>=0?'+':''}${f(n)}٪</span>`;
+const ser=id=>(S.d[id]||[]).slice().sort((a,b)=>a[0]<b[0]?-1:1);
+const cl=id=>ser(id).map(x=>x[1]);
+const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const sd=a=>{const m=avg(a);return Math.sqrt(avg(a.map(x=>(x-m)**2)))};
+const sma=(a,n)=>a.length<n?null:avg(a.slice(-n));
+const emaS=(a,n)=>{const k=2/(n+1);let e=a[0];return a.map(x=>e=x*k+e*(1-k))};
+const rsi=(a,n=14)=>{if(a.length<=n)return null;let g=0,l=0;a.slice(-n-1).forEach((x,i,r)=>{if(i){const d=x-r[i-1];d>0?g+=d:l-=d}});return l==0?100:100-100/(1+g/l)};
+const rets=a=>a.slice(1).map((x,i)=>Math.log(x/a[i]));
+const cdf=z=>{const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p};
+const dt=s=>new Date(s).getTime();
+let cur='usd',R=90,P='ov';
+const sel=(fn,filter)=>`<select onchange="cur=this.value;go()">${A.filter(a=>!filter||a[2]==filter).map(a=>`<option value="${a[0]}"${a[0]==cur?' selected':''}>${a[1]}</option>`).join('')}</select>`;
+const empty=`<div class="warn">داده‌ای برای این دارایی ثبت نشده است. از صفحه «نمای کلی» قیمت واقعی را با منبع وارد کنید. برنامه هیچ قیمتی را خودش نمی‌سازد.</div>`;
+
+function chart(id){
+ let s=ser(id);if(s.length<2)return empty;
+ if(R){const lim=dt(s[s.length-1][0])-R*864e5;s=s.filter(x=>dt(x[0])>=lim)}
+ const c=s.map(x=>x[1]),all=cl(id),off=all.length-c.length;
+ const bb=c.map((_,i)=>{const w=all.slice(Math.max(0,off+i-19),off+i+1);return w.length<20?null:[avg(w)-2*sd(w),avg(w),avg(w)+2*sd(w)]});
+ const vals=c.concat(bb.flatMap(x=>x||[]));const mn=Math.min(...vals),mx=Math.max(...vals),W=640,H=220;
+ const X=i=>10+i*(W-20)/Math.max(1,c.length-1),Y=v=>H-15-(v-mn)/(mx-mn||1)*(H-30);
+ const line=(g,st,da)=>{const p=c.map((_,i)=>g(i)==null?null:`${X(i)},${Y(g(i))}`).filter(Boolean).join(' ');return p?`<polyline points="${p}" fill="none" stroke="${st}" stroke-width="${da?1:2}" ${da?'stroke-dasharray="4 3"':''}/>`:''};
+ return `<div class="rg row">${[[7,'۱ هفته'],[30,'۱ ماه'],[90,'۳ ماه'],[180,'۶ ماه'],[365,'۱ سال'],[0,'همه']].map(r=>`<button class="${R==r[0]?'on':''}" onclick="R=${r[0]};go()">${r[1]}</button>`).join('')}</div>
+ <svg viewBox="0 0 ${W} ${H}" direction="ltr">${line(i=>bb[i]&&bb[i][2],'var(--mu)',1)}${line(i=>bb[i]&&bb[i][0],'var(--mu)',1)}${line(i=>bb[i]&&bb[i][1],'var(--ac)',1)}${line(i=>c[i],'var(--tx)')}<text x="8" y="12" font-size="11" fill="var(--mu)">${f(mx,0)}</text><text x="8" y="${H-3}" font-size="11" fill="var(--mu)">${f(mn,0)}</text></svg><div class="sub">خط مشکی قیمت، خط طلایی میانگین ۲۰تایی، خط‌چین‌ها باند بولینگر</div>`;
+}
+function statRow(a){const s=ser(a[0]);if(!s.length)return `<tr><td>${a[1]}</td><td colspan="7" class="mu">داده ثبت نشده</td></tr>`;
+ const c=s.map(x=>x[1]),l=c.at(-1),p=c.length>1?c.at(-2):null,tr=c.length>=20?(l>sma(c,20)?'<span class="up">صعودی</span>':'<span class="dn">نزولی</span>'):'<span class="mu">داده کم</span>';
+ return `<tr><td>${a[1]}</td><td>${f(l,0)}</td><td>${p?f(l-p,0):'—'}</td><td>${p?pc((l/p-1)*100):'—'}</td><td>${tr}</td><td>${f(Math.max(...c),0)} / ${f(Math.min(...c),0)}</td><td>${s.at(-1)[0]}</td><td>${S.src[a[0]]||'<span class="mu">نامشخص</span>'}</td></tr>`}
+const tbl=g=>`<div class="wrap"><table><tr><th>دارایی</th><th>قیمت فعلی</th><th>تغییر</th><th>درصد</th><th>روند</th><th>بالاترین / پایین‌ترین</th><th>آخرین به‌روزرسانی</th><th>منبع</th></tr>${A.filter(a=>!g||a[2]==g).map(statRow).join('')}</table></div>`;
+
+function add(){const id=$('#ia').value,src=$('#is').value.trim();let n=0;
+ $('#it').value.split('\n').forEach(l=>{const p=l.split(/[,\t]/).map(x=>x.trim().replace(/[٠-٩۰-۹]/g,d=>'٠١٢٣٤٥٦٧٨٩'.includes(d)?'٠١٢٣٤٥٦٧٨٩'.indexOf(d):'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));const v=parseFloat((p[1]||'').replace(/,/g,''));
+  if(/^\d{4}-\d\d-\d\d$/.test(p[0])&&v>0){S.d[id]=(S.d[id]||[]).filter(x=>x[0]!=p[0]);S.d[id].push([p[0],v]);n++}});
+ if(src)S.src[id]=src;save();go();alert&&0}
+function ov(){return `<section><h2>نمای کلی بازار</h2>${tbl()}</section><section><h2>ورود داده واقعی</h2><div class="row"><select id="ia">${A.map(a=>`<option value="${a[0]}">${a[1]}</option>`).join('')}</select><input id="is" placeholder="منبع (مثلاً نام سایت)"></div><textarea id="it" placeholder="هر خط: تاریخ میلادی و قیمت&#10;2026-12-08,95000"></textarea><div class="row"><button class="b" onclick="add()">ذخیره قیمت‌ها</button><span class="sub">داده‌ها فقط در مرورگر خودتان ذخیره می‌شوند. همه تحلیل‌ها فقط از همین داده‌های واقعی محاسبه می‌شوند.</span></div></section>`}
+function fx(){cur=A.find(a=>a[0]==cur&&a[2]=='fx')?cur:'usd';return `<section><h2>تحلیل دلار و ارز</h2>${tbl('fx')}</section><section><div class="row">${sel(0,'fx')}</div>${chart(cur)}</section>`}
+function au(){cur=A.find(a=>a[0]==cur&&a[2]=='au')?cur:'g18';
+ const L=id=>{const c=cl(id);return c.length?c.at(-1):null},o=L('ons'),u=L('usd');let g='';
+ if(o&&u){const gr=o*u/31.1035,rows=[['g18','طلای ۱۸ عیار (۱ گرم)',gr*.75],['imam','سکه امامی',gr*8.133*.9],['nim','نیم‌سکه',gr*4.0665*.9],['rob','ربع‌سکه',gr*2.03325*.9]];
+  g=`<div class="wrap"><table><tr><th>مورد</th><th>ارزش ذاتی</th><th>قیمت بازار</th><th>حباب</th><th>درصد</th></tr>${rows.map(r=>{const m=L(r[0]);return `<tr><td>${r[1]}</td><td>${f(r[2],0)}</td><td>${f(m,0)}</td><td>${m?f(m-r[2],0):'—'}</td><td>${m?pc((m/r[2]-1)*100):'—'}</td></tr>`}).join('')}</table></div><div class="sub">ارزش ذاتی = اونس × دلار آزاد ÷ ۳۱٫۱۰۳۵ × وزن خالص. اجرت، مالیات و سود فروشنده لحاظ نشده است. سکه گرمی به‌دلیل وزن/عیار متفاوت اینجا محاسبه نشده است.</div>`;
+  const a=ser('ons'),b=ser('usd'),mb=Object.fromEntries(b),cm=a.filter(x=>mb[x[0]]);
+  if(cm.length>1){const p=cm.at(-2),q=cm.at(-1),lo=Math.log(q[1]/p[1]),lu=Math.log(mb[q[0]]/mb[p[0]]),t=lo+lu;
+   g+=`<div class="warn">تفکیک اثر بین ${p[0]} و ${q[0]}: تغییر ارزش ذاتی ${f(t*100)}٪؛ سهم اونس ${f(lo*100)}٪ و سهم دلار ${f(lu*100)}٪.</div>`}
+ }else g=`<div class="warn">برای ارزش ذاتی و حباب، قیمت اونس جهانی و دلار آزاد را وارد کنید.</div>`;
+ return `<section><h2>تحلیل طلا و سکه</h2>${tbl('au')}</section><section><h2>ارزش ذاتی و حباب</h2>${g}</section><section><div class="row">${sel(0,'au')}</div>${chart(cur)}</section>`}
+function tech(){const c=cl(cur),n=c.length;let b;
+ if(n<30)b=empty+`<div class="warn">برای تحلیل تکنیکال حداقل ۳۰ نقطه قیمت لازم است (اکنون ${f(n,0)}).</div>`;else{
+ const l=c.at(-1),s20=sma(c,20),s50=sma(c,50),e=emaS(c,20).at(-1),r=rsi(c),m=emaS(c,12).map((x,i)=>x-emaS(c,26)[i]),sg=emaS(m,9),h=m.at(-1)-sg.at(-1),w=c.slice(-20),bu=avg(w)+2*sd(w),bl=avg(w)-2*sd(w),at=avg(c.slice(-15).slice(1).map((x,i)=>Math.abs(x-c.slice(-15)[i]))),r90=c.slice(-90),hi=Math.max(...r90),lo=Math.min(...r90),tr=l>s20&&e>s20?'صعودی':l<s20&&e<s20?'نزولی':'خنثی';
+ const row=(a,v,t)=>`<tr><td>${a}</td><td>${v}</td><td style="white-space:normal">${t}</td></tr>`;
+ b=`<div class="wrap"><table><tr><th>شاخص</th><th>مقدار</th><th>توضیح</th></tr>`+
+ row('روند',tr,'قیمت و EMA20 نسبت به SMA20 سنجیده شده است.')+row('SMA20 / SMA50',f(s20,0)+' / '+f(s50,0),s50?(s20>s50?'میانگین کوتاه‌مدت بالاتر از بلندمدت است.':'میانگین کوتاه‌مدت پایین‌تر از بلندمدت است.'):'برای SMA50 داده کافی نیست.')+row('EMA20',f(e,0),l>e?'قیمت بالای EMA است.':'قیمت زیر EMA است.')+
+ row('RSI(14)',f(r,1),r>70?'اشباع خرید؛ احتمال کاهش شتاب.':r<30?'اشباع فروش؛ احتمال کاهش شتاب نزول.':'در محدوده عادی.')+row('MACD',f(m.at(-1),0),h>0?'هیستوگرام مثبت؛ مومنتوم صعودی.':'هیستوگرام منفی؛ مومنتوم نزولی.')+
+ row('بولینگر',f(bl,0)+' تا '+f(bu,0),l>bu?'شکست رو به بالای باند.':l<bl?'شکست رو به پایین باند.':'قیمت درون باند است. پهنای باند معیار نوسان است.')+
+ row('ATR (تقریبی)',f(at,0),'فقط از قیمت پایانی محاسبه شده، چون بالاترین/پایین‌ترین روزانه ثبت نمی‌شود. حدود '+f(at/l*100)+'٪ قیمت.')+
+ row('حمایت / مقاومت',f(lo,0)+' / '+f(hi,0),'کف و سقف ۹۰ نقطه اخیر.')+
+ row('فیبوناچی',[.236,.382,.5,.618].map(k=>f(hi-(hi-lo)*k,0)).join(' | '),'بازگشت‌های ۲۳٫۶، ۳۸٫۲، ۵۰ و ۶۱٫۸ درصد در بازه ۹۰ نقطه.')+`</table></div>`}
+ return `<section><h2>تحلیل تکنیکال</h2><div class="row">${sel()}</div>${b}</section><section>${chart(cur)}</section>`}
+function model(c,h){const r=rets(c).slice(-60),mu=avg(r),s=sd(r),P=c.at(-1);return{P,s,mu,h,a:P*Math.exp(mu*.5*h),b:P,sh:s*Math.sqrt(h)}}
+const HZ=[[1,'۲۴ ساعت'],[3,'۳ روز'],[7,'یک هفته'],[14,'دو هفته'],[30,'یک ماه'],[90,'سه ماه']];
+function fc(){const c=cl(cur);let b;
+ if(c.length<30)b=empty+`<div class="warn">برای پیش‌بینی حداقل ۳۰ نقطه لازم است. فاصله نقاط باید روزانه باشد.</div>`;else{
+ b=`<div class="wrap"><table><tr><th>بازه</th><th>قیمت فعلی</th><th>محتمل</th><th>محدوده ۸۰٪</th><th>صعودی</th><th>خنثی</th><th>نزولی</th><th>اطمینان</th></tr>${HZ.map(([h,t])=>{const m=model(c,h),z=.25*m.sh,mean=Math.log(m.a/m.P),pu=1-cdf((z-mean)/m.sh),pd=cdf((-z-mean)/m.sh);
+  return `<tr><td>${t}</td><td>${f(m.P,0)}</td><td>${f(m.a,0)}</td><td>${f(m.P*Math.exp(mean-1.28*m.sh),0)} تا ${f(m.P*Math.exp(mean+1.28*m.sh),0)}</td><td class="up">${f(pu*100,0)}٪</td><td>${f((1-pu-pd)*100,0)}٪</td><td class="dn">${f(pd*100,0)}٪</td><td>${c.length<60||h>14?'پایین':'پایین تا متوسط'}</td></tr>`}).join('')}</table></div><div class="sub">عوامل: میانگین و نوسان ۶۰ بازده اخیر (رانش نصف‌شده). این مدل ساده آماری است و اخبار و متغیرهای بنیادی را وارد نمی‌کند. صعودی/نزولی یعنی حرکت بیش از ۰٫۲۵ انحراف معیار. هیچ پیش‌بینی قطعی نیست.</div><div class="row"><button class="b" onclick="rec()">ثبت این پیش‌بینی‌ها برای ارزیابی بعدی</button></div>`}
+ return `<section><h2>پیش‌بینی قیمت</h2><div class="row">${sel()}</div>${b}</section>`}
+function rec(){const s=ser(cur),c=cl(cur),d=s.at(-1)[0];HZ.forEach(([h])=>{const m=model(c,h);S.f.push({id:cur,d,h,P:m.P,a:m.a,b:m.b,t:new Date(dt(d)+h*864e5).toISOString().slice(0,10)})});save();P='hist';go()}
+function bt(id,h=5){const c=cl(id);let ea=0,eb=0,n=0,hit=0;for(let t=30;t+h<c.length;t++){const m=model(c.slice(0,t+1),h),y=c[t+h];ea+=Math.abs(m.a/y-1);eb+=Math.abs(m.b/y-1);hit+=(m.a>m.P)==(y>m.P);n++}return n?{n,a:ea/n*100,b:eb/n*100,hit:hit/n*100}:null}
+function hist(){const rows=S.f.map(x=>{const y=ser(x.id).find(p=>p[0]>=x.t);return `<tr><td>${nm(x.id)}</td><td>${x.d}</td><td>${x.t}</td><td>${f(x.a,0)}</td><td>${y?f(y[1],0):'<span class="mu">هنوز داده نیست</span>'}</td><td>${y?f(y[1]-x.a,0):'—'}</td><td>${y?f(Math.abs(y[1]/x.a-1)*100)+'٪':'—'}</td></tr>`}).join('');
+ const r=bt(cur);
+ return `<section><h2>تاریخچه و دقت پیش‌بینی‌ها</h2>${rows?`<div class="wrap"><table><tr><th>دارایی</th><th>ثبت</th><th>هدف</th><th>پیش‌بینی</th><th>واقعی</th><th>اختلاف</th><th>درصد خطا</th></tr>${rows}</table></div>`:'<div class="warn">هنوز پیش‌بینی ثبت نشده است.</div>'}</section>
+ <section><h2>آزمون تاریخی بدون نشت اطلاعات</h2><div class="row">${sel()}</div>${r?`<div class="wrap"><table><tr><th>مدل</th><th>خطای میانگین ۵ گام جلوتر</th></tr><tr><td>رانش آماری (مدل برنامه)</td><td>${f(r.a)}٪</td></tr><tr><td>گام تصادفی (مبنای مقایسه)</td><td>${f(r.b)}٪</td></tr></table></div><div class="sub">${f(r.n,0)} آزمون؛ در هر آزمون فقط داده تا همان لحظه استفاده شده است. درستی جهت: ${f(r.hit,0)}٪.</div>`:'<div class="warn">برای آزمون حداقل ۳۶ نقطه لازم است.</div>'}</section>`}
+const FA=[['نرخ تورم','↑','↑','↑'],['رشد نقدینگی','↑','↑','↑'],['نرخ بهره بانکی','↓','↓','↓'],['کسری بودجه','↑','↑','↑'],['تحریم‌ها و تنش سیاسی','↑','↑','↑'],['پیشرفت مذاکرات','↓','↓','↓'],['صادرات نفت','↓','↓','↓'],['قیمت جهانی اونس','↑','↑','↑'],['شاخص دلار آمریکا','↑','↓ (اونس)','↓ (اونس)'],['نرخ بهره فدرال رزرو','↑ (دلار جهانی)','↓ (اونس)','↓ (اونس)'],['قیمت نفت','↓','—','—']];
+function fund(){return `<section><h2>تحلیل بنیادی</h2><div class="warn">جدول، اثر نظری و معمول هر عامل در صورت افزایش آن را نشان می‌دهد؛ داده زنده نیست و اثر واقعی به شرایط روز بستگی دارد.</div><div class="wrap"><table><tr><th>عامل (در صورت افزایش)</th><th>دلار ایران</th><th>طلا</th><th>سکه</th></tr>${FA.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</table></div></section>`}
+function news(){return `<section><h2>تحلیل اخبار</h2><div class="row"><input id="nt" placeholder="عنوان"><input id="ns" placeholder="منبع"><input id="nd" type="datetime-local"></div><div class="row"><select id="nk"><option>رسمی</option><option>تحلیل کارشناسی</option><option>شایعه</option></select><select id="ni"><option value="۱">اهمیت کم</option><option value="۲">متوسط</option><option value="۳">زیاد</option></select>${['دلار','طلا','سکه'].map((x,i)=>`<select id="ne${i}"><option>${x}: بی‌اثر</option><option>${x}: ↑</option><option>${x}: ↓</option></select>`).join('')}</div><textarea id="nb" placeholder="خلاصه خبر" style="direction:rtl"></textarea><div class="row"><button class="b" onclick="addN()">ثبت خبر</button></div><div class="sub">جمع‌آوری خودکار خبر نیازمند سرور است و در این نسخه ثبت دستی است.</div></section>${S.n.map(x=>`<section><b>${x.t}</b> <span class="mu">${x.s} | ${x.d} | ${x.k} | اهمیت ${x.i}</span><div>${x.b}</div><div class="sub">${x.e.join(' ، ')}</div></section>`).join('')}`}
+function addN(){const t=$('#nt').value.trim();if(!t)return;S.n.unshift({t,s:$('#ns').value,d:$('#nd').value,k:$('#nk').value,i:$('#ni').value,b:$('#nb').value,e:[0,1,2].map(i=>$('#ne'+i).value)});save();go()}
+const PR=[['usd','g18','دلار آزاد و طلای ۱۸'],['usd','imam','دلار آزاد و سکه امامی'],['ons','g18','اونس و طلای ۱۸'],['usdt','usd','تتر و دلار آزاد'],['herat','usd','دلار هرات و دلار آزاد']];
+function corr(a,b){const mb=Object.fromEntries(ser(b)),x=ser(a).filter(p=>mb[p[0]]);if(x.length<12)return null;const u=rets(x.map(p=>p[1])),v=rets(x.map(p=>mb[p[0]])),mu=avg(u),mv=avg(v);return{r:u.reduce((s,k,i)=>s+(k-mu)*(v[i]-mv),0)/Math.sqrt(u.reduce((s,k)=>s+(k-mu)**2,0)*v.reduce((s,k)=>s+(k-mv)**2,0)),n:u.length}}
+function rel(){return `<section><h2>ارتباط بازارها</h2><div class="wrap"><table><tr><th>جفت</th><th>همبستگی بازده‌ها</th><th>تعداد</th></tr>${PR.map(p=>{const c=corr(p[0],p[1]);return `<tr><td>${p[2]}</td><td>${c?f(c.r):'<span class="mu">داده مشترک کافی نیست</span>'}</td><td>${c?f(c.n,0):'—'}</td></tr>`}).join('')}</table></div><div class="sub">پیرسون روی بازده لگاریتمی در تاریخ‌های مشترک؛ حداقل ۱۲ تاریخ مشترک لازم است. شاخص دلار آمریکا برای ثبت اضافه نشده است.</div></section>`}
+const PG=[['ov','نمای کلی',ov],['fx','دلار و ارز',fx],['au','طلا و سکه',au],['fc','پیش‌بینی',fc],['te','تکنیکال',tech],['fu','بنیادی',fund],['nw','اخبار',news],['re','ارتباط بازارها',rel],['hist','دقت پیش‌بینی‌ها',hist]];
+function go(){$('#nav').innerHTML=PG.map(p=>`<button class="${P==p[0]?'on':''}" onclick="P='${p[0]}';go()">${p[1]}</button>`).join('');$('#m').innerHTML=PG.find(p=>p[0]==P)[2]()}
+go();
+</script>
+</body>
+</html>
